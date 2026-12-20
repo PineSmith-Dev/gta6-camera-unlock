@@ -33,5 +33,15 @@ The plugin hooks the camera's settings-override applier. When a scene pushes hea
 ## Credits
 Made by PineSmith-Dev. Built on [VISE](https://github.com/letilav0/vise).
 
+## Legal notice
+This is an unofficial, fan-made project. It is not affiliated with, endorsed by, or sponsored by Rockstar Games, Take-Two Interactive, or any of their subsidiaries.
+
+- *Grand Theft Auto*, *GTA VI*, Rockstar Games and Take-Two Interactive are trademarks of their respective owners. All other trademarks belong to their owners.
+- This repository contains no game assets, game code, or copyrighted material from the game. You need your own legitimate copy of the game.
+- Intended for single-player use only. Don't use it in online or multiplayer modes.
+- Modifying game software may break the game's terms of service or end-user license agreement. Check them yourself before installing, and use this mod at your own risk.
+- This mod is provided as is, with no warranty. The author is not responsible for crashes, corrupted saves, account actions or any other damage that results from using it. Back up your saves first.
+- This mod depends on [VISE](https://github.com/letilav0/vise), which has its own license and terms.
+
 ## License
-MIT, see [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE). The license covers this mod's own code only, not the game or VISE.
