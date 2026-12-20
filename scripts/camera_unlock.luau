@@ -45,6 +45,8 @@ local raw_for = 0.0 -- how long it has said "on"
 local last_event = "loaded (waiting for a scene)"
 local l3_was_down, l3_down = false, false
 local gameplay_on = false
+local phone_on = false
+local vehicle_on = false
 local hint_w = 260.0 -- the hint's width, measured each time it draws
 local pending_limits: boolean? = nil -- from the event, handled on the next tick
 
@@ -70,6 +72,18 @@ local function camera_to_head(): number?
     end
     local dx, dy, dz = cx - px, cy - py, cz - (pz + HEAD_HEIGHT)
     return math.sqrt(dx * dx + dy * dy + dz * dz)
+end
+
+-- The phone and vehicles (getting in, or sitting still before the engine starts) push the
+-- same heading limits as a scene does, so they must not start one. Returns phone, vehicle.
+local function not_a_scene(): (boolean, boolean)
+    local ok, ped = call("PLAYER::PLAYER_PED_ID", "->h")
+    if not ok or not vise.native.handle_valid(ped) then
+        return false, false
+    end
+    local ok_m, phone = call("MOBILE::_IS_PED_MOBILE_PHONE_ACTIVE", "h->b", ped)
+    local ok_v, vehicle = call("PED::IS_PED_IN_ANY_VEHICLE", "h,b,b,b->b", ped, true, false, false) -- true: getting in counts
+    return ok_m and phone == true, ok_v and vehicle == true
 end
 
 local function set_colliding(on: boolean)
@@ -116,7 +130,7 @@ UI.hud(function(dt: number)
         local lines = {
             string.format("CAMERA UNLOCK   scene limits %s   %s   gameplay cam %s",
                 if limits_on then "ON" else "off", if unlocked then "UNLOCKED" else "locked", tostring(gameplay_on)),
-            "L3 " .. tostring(l3_down) .. "   last: " .. last_event,
+            "L3 " .. tostring(l3_down) .. "   phone " .. tostring(phone_on) .. "   vehicle " .. tostring(vehicle_on) .. "   last: " .. last_event,
         }
         for i, line in ipairs(lines) do
             UI.text(line, 40, 40 + (i - 1) * 30, { face = "bold" })
@@ -151,13 +165,26 @@ vise.on_tick(function(dt: number)
     if unlocked and not gameplay_on then
         set_unlocked(false, "cutscene or other camera, locked again")
     end
-    local pressed = l3_pressed()
+    -- L3 only matters in a scene; outside one, treat it as held so a press carried in doesn't count
+    local pressed = false
+    if limits_on then
+        pressed = l3_pressed()
+    else
+        l3_was_down, l3_down = true, false
+    end
 
     if pending_limits ~= nil then
         raw_limits, pending_limits = pending_limits, nil
     end
-    raw_for = if raw_limits then raw_for + dt else 0
-    local p = raw_limits and raw_for >= MIN_SCENE_SECONDS
+    -- only asked while a scene could be starting, to keep the natives per tick down
+    if raw_limits and not limits_on then
+        phone_on, vehicle_on = not_a_scene()
+    else
+        phone_on, vehicle_on = false, false
+    end
+    raw_for = if raw_limits and not phone_on and not vehicle_on then raw_for + dt else 0
+    -- the phone or a vehicle can't start a scene, but taking the phone out during one doesn't end it
+    local p = raw_limits and (limits_on or raw_for >= MIN_SCENE_SECONDS)
     if p ~= limits_on then
         if p then
             limits_on = true

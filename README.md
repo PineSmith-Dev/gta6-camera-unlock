@@ -5,6 +5,7 @@ Some gameplay moments, like pumping gas or showering, keep the normal camera but
 - No freecam. It's the game's own camera with its borders removed.
 - **Click L3** to unlock, click again to lock. A hint shows bottom left when a scene limits the camera.
 - Gameplay only. Nothing happens in cutscenes, and an unlock is dropped as soon as one starts.
+- The phone and getting into vehicles also limit the camera, so those never bring up the hint.
 - With the camera unlocked, looking up stops before it clips through things overhead (like the shower head).
 
 ## Requirements
