@@ -1,0 +1,13 @@
+{
+  "name": "Camera Unlock",
+  "id": "camera_unlock",
+  "version": "1.5.1",
+  "author": "PineSmith-Dev",
+  "description": "Click L3 in limited-camera moments (gas pump, shower) to get the full free-roam camera back.",
+  "game_build": "1.0.2.1",
+  "requires": { "vise": ">=0.9.1" },
+  "files": {
+    "scripts/camera_unlock.luau": "VODKA/scripts/camera_unlock.luau",
+    "plugins/camera_unlock_hook.asi": "VODKA/plugins/camera_unlock_hook.asi"
+  }
+}
